@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fce4ec; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Prevents scrollbars during animation */
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 20px; /* Reduced padding to save space */
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 280px; /* Smaller width so hearts are visible on sides */
+            max-width: 85%;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1, h2 { 
+            color: #d81b60; 
+            margin-bottom: 15px; 
+            font-size: 1.5em;
+        }
+
+        .gif-container img {
+            width: 150px;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #yesBtn, #clickHereBtn {
+            background-color: #e91e63;
+            color: white;
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.4);
+        }
+
+        #noBtn { background-color: #efefef; color: #333; }
+
+        .hidden { display: none !important; }
+
+        /* --- REDUCED 2:3 PORTRAIT PHOTO FRAME --- */
+        .photo-frame {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            border: 8px solid #f8f9fa;
+            border-bottom: 40px solid #f8f9fa; /* Polaroid bottom */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 10px;
+            overflow: hidden;
+            background: #eee;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        #caption {
+            font-size: 1rem;
+            font-style: italic;
+            color: #555;
+            margin: 5px 0;
+            min-height: 1.2em;
+        }
+
+        #clickHereBtn {
+            margin-top: 15px;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* --- HEART STYLES --- */
+        .heart {
+            position: fixed;
+            top: -10vh;
+            user-select: none;
+            pointer-events: none;
+            z-index: 9999; /* Forces hearts to fall OVER the photo */
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="ask-section">
+            <div class="gif-container">
+                <img src="https://i.pinimg.com/originals/88/1f/02/881f020dbf5645b11d7fc8e73da2d06f.gif" alt="Cute Bear">
+            </div>
+            <h1>Will you be my Valentine?</h1>
+            <div class="buttons">
+                <button id="yesBtn" onclick="acceptLove()">Yes</button>
+                <button id="noBtn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+            </div>
+        </div>
+
+        <div id="celebration" class="hidden">
+            <h2 id="celeb-title">Yay! 🥰</h2>
+            <div class="photo-frame">
+                <img id="displayImg" src="" alt="Memory">
+            </div>
+            <p id="caption"></p>
+            <button id="clickHereBtn" class="hidden" onclick="showFinalImage()">Click Here ❤️</button>
+        </div>
+
+        <div id="final-surprise" class="hidden">
+            <h2>My Forever Valentine 🌹</h2>
+            <div class="photo-frame">
+                <img id="finalImg" src="R_photo_5.png" style="opacity:1;" alt="Final Surprise">
+            </div>
+            <p id="caption">I love you more than words can say!</p>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const askSection = document.getElementById('ask-section');
+        const celebrationSection = document.getElementById('celebration');
+        const finalSection = document.getElementById('final-surprise');
+        const clickHereBtn = document.getElementById('clickHereBtn');
+        const imgEl = document.getElementById('displayImg');
+        const capEl = document.getElementById('caption');
+
+        const gallery = [
+            { img: "R_photo_1.jpeg", text: "You have the most beautiful smile..." },
+            { img: "R_photo_2.jpeg", text: "You make every moment feel like a dream" },
+            { img: "R_photo_3.jpeg", text: "My favorite person in my favorite frame ❤️" },
+            { img: "R_photo_4.jpeg", text: "You make being beautiful look so effortless." }
+        ];
+
+        let currentIndex = 0;
+        let slideshowInterval;
+
+        function moveButton() {
+            const maxX = window.innerWidth - noBtn.offsetWidth;
+            const maxY = window.innerHeight - noBtn.offsetHeight;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        function acceptLove() {
+            askSection.classList.add('hidden');
+            celebrationSection.classList.remove('hidden');
+            
+            // Start hearts and repeat them every 300ms for a constant flow
+            setInterval(createHeart, 300);
+            
+            updatePhoto(); 
+            slideshowInterval = setInterval(updatePhoto, 4000); 
+        }
+
+        function updatePhoto() {
+            if (currentIndex >= gallery.length) {
+                clearInterval(slideshowInterval);
+                clickHereBtn.classList.remove('hidden');
+                return;
+            }
+
+            imgEl.style.opacity = 0;
+            
+            setTimeout(() => {
+                imgEl.src = gallery[currentIndex].img;
+                capEl.innerText = gallery[currentIndex].text;
+                imgEl.style.opacity = 1;
+                currentIndex++;
+            }, 600);
+        }
+
+        function showFinalImage() {
+            celebrationSection.classList.add('hidden');
+            finalSection.classList.remove('hidden');
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+            heart.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+            
+            document.body.appendChild(heart);
+            
+            // Remove heart after it falls to keep the phone's memory clean
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
